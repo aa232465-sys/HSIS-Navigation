@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Navigasi Digital Hospital Sultan Idris Shah</title>
+    <style>
+        /* Tetapan Font dan Layout Asas */
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            background-color: #f0f2f5; /* Light grey background */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        /* Header Bar */
+        .header {
+            background-color: #00bcd4; /* Light blue */
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            height: 80px; /* Tinggi header */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header .logo img { 
+            height: 60px; /* Sesuaikan saiz imej */
+            width: auto;
+            vertical-align: middle;
+        }
+        .lang-switch {
+            font-size: 16px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        /* Tajuk Utama */
+        .main-title {
+            text-align: center;
+            margin: 30px 0;
+            color: #00bcd4; /* Light blue */
+            font-size: 32px;
+            font-weight: bold;
+        }
+        /* Container Utama */
+        .container {
+            width: 80%;
+            max-width: 1200px;
+            margin: 0 auto 50px auto;
+            padding: 0 15px;
+        }
+        /* Kotak Carian dan Penapis Aras */
+        .search-container {
+            background-color: #2c3e50; /* Dark blue-grey */
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .search-input-group {
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid #5d7488;
+            margin-bottom: 15px;
+        }
+        .search-input-group svg {
+            color: #ccc;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+        .search-container input[type="text"] {
+            flex-grow: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 18px;
+            padding: 10px 0;
+        }
+        .search-container input[type="text"]::placeholder {
+            color: #ccc;
+        }
+        /* Butang Penapis Aras */
+        .floor-filters {
+            display: flex;
+            gap: 10px;
+        }
+        .floor-button {
+            background-color: #5d7488; /* Warna butang tidak aktif */
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 18px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+        .floor-button:hover {
+            background-color: #7a8e9e;
+        }
+        .floor-button.active {
+            background-color: #00bcd4; /* Warna butang aktif */
+            font-weight: bold;
+        }
+        .floor-button:active {
+            transform: scale(0.98);
+        }
+        .main-title {
+            text-align: center;
+            margin: 40px 0;
+            color: #00bcd4; /* Light blue */
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 0 50px;
+            flex-grow: 1; /* Allow container to grow and push footer down if any */
+        }
+        .left-panel, .right-panel {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        .left-panel {
+            flex: 2;
+            max-width: 600px;
+        }
+        .right-panel {
+            flex: 1.5;
+            max-width: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #2c3e50; /* Dark blue-grey for map area */
+            border-radius: 8px; /* Ensure consistent border-radius */
+            color: white;
+            font-size: 20px;
+        }
+        .back-button {
+            display: flex;
+            align-items: center;
+            color: #666;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .back-button svg {
+            margin-right: 5px;
+        }
+        .unit-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .unit-subtitle {
+            display: flex;
+            align-items: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .unit-subtitle svg {
+            margin-right: 5px;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .steps ol {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .steps li {
+            background-color: #f0f2f5;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-size: 16px;
+            color: #333;
+            counter-increment: step-counter;
+            position: relative;
+            padding-left: 40px;
+        }
+        .steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #00bcd4; /* Light blue */
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .map-display { /* Renamed from map-placeholder to reflect active display */
+            width: 100%;
+            height: 350px; /* Adjust height as needed */
+            background-color: #2c3e50; /* Dark blue-grey, same as panel */
+            border-radius: 8px; /* Consistent with panel */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* To contain the map image */
+            position: relative; /* For positioning map elements */
+        }
+        .map-display img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; /* Ensures the whole image fits */
+        }
+        .map-elements { /* Container for map pins and lines */
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Placeholder for the actual map content */
+            color: #bbb;
+            font-size: 18px;
+            text-align: center;
+        }
+        .map-content-box { /* The inner dark blue box for the simple map */
+            background-color: #1a2c3a; /* Darker shade of blue-grey */
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 20px;
+            width: 70%; /* Adjust size as needed */
+            height: 70%; /* Adjust size as needed */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .map-node {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #00bcd4; /* Light blue dot */
+            border-radius: 50%;
+            transform: translate(-50%, -50%); /* Center the dot on its coordinates */
+        }
+        .map-label {
+            position: absolute;
+            color: #fff;
+            font-size: 12px;
+            white-space: nowrap;
+            transform: translateX(-50%);
+        }
+        .map-line {
+            position: absolute;
+            height: 1px;
+            background-color: #00bcd4; /* Light blue line */
+            transform-origin: 0 0;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+                padding: 0 20px;
+            }
+            .left-panel, .right-panel {
+                max-width: 90%;
+                width: 100%;
+                margin-bottom: 20px; /* Add space between stacked panels */
+            }
+        }
+        @media (max-width: 768px) {
+            .header {
+                padding: 10px 20px;
+            }
+            .main-title {
+                font-size: 24px;
+                margin: 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo">
+            <img src="../HSIS-Navigation/Asset/logo2.png" >
+        </div>
+        <a href="#" class="lang-switch" id="language-switcher">
+            EN
+        </a>
+    </div>
+
+    <div class="main-title">
+        Sistem Navigasi Digital Hospital Sultan Idris Shah
+    </div>
+
+    <div class="container">
+        <div class="left-panel">
+            <a href="#" class="back-button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-left" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+                </svg>
+                Kembali ke Papan Pemuka
+            </a>
+
+            <div class="unit-title">
+                Unit Hasil
+            </div>
+            <div class="unit-subtitle">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-info-circle" viewBox="0 0 16 16">
+                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                    <path d="m8.93 6.5l-2.672 1.94a.5.5 0 0 0 .536.877L8 7.373V9.5a.5.5 0 0 0 1 0V7.373l1.196.873a.5.5 0 0 0 .536-.877L9.07 6.5a.5.5 0 0 0-.14-.26z"/>
+                </svg>
+                Anda sedang menavigasi ke Unit Hasil. Aras 2
+            </div>
+
+            <div class="section-title">
+                Langkah-langkah Arah
+            </div>
+            <div class="steps">
+                <ol>
+                    <li>Masuk dari pintu lobi utama.</li>
+                    <li>Tujuan anda berada di sebelah kiri.</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="map-display">
+                <div class="map-content-box">
+                    <div class="map-node" style="top: 45%; left: 35%;"></div>
+                    <div class="map-label" style="top: 55%; left: 35%;">Unit Hasil</div>
+
+                    <div class="map-node" style="top: 45%; left: 65%;"></div>
+                    <div class="map-label" style="top: 55%; left: 65%;">Pintu Lobi Utama</div>
+
+                    <div class="map-line" style="top: 45%; left: 35%; width: 30%; transform: rotate(0deg);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+     <script>
+    // 1. Dapatkan elemen penukar
+    const langSwitcher = document.getElementById('language-switcher');
+    
+    // 2. Fungsi untuk menukar teks dan status
+    function toggleLanguage() {
+        if (langSwitcher.textContent.trim() === 'EN') {
+            // Tukar ke Bahasa Melayu (BM)
+            langSwitcher.textContent = 'BM';
+            document.documentElement.lang = 'ms'; // Tukar atribut lang HTML ke Melayu
+            
+            // Di sini, anda akan muatkan semua teks BM yang sebenar.
+            // Untuk demo, kita tukar title sahaja:
+            document.querySelector('.main-title').textContent = 'Sistem Navigasi Digital Hospital Sultan Idris Shah';
+            
+        } else {
+            // Tukar ke Bahasa Inggeris (EN)
+            langSwitcher.textContent = 'EN';
+            document.documentElement.lang = 'en'; // Tukar atribut lang HTML ke Inggeris
+            
+            // Di sini, anda akan muatkan semua teks EN yang sebenar.
+            document.querySelector('.main-title').textContent = 'Digital Navigation System Hospital Sultan Idris Shah';
+        }
+        
+        // Simpan pilihan bahasa dalam localStorage (untuk mengingat pilihan pengguna)
+        localStorage.setItem('appLanguage', langSwitcher.textContent.trim());
+    }
+    
+    // 3. Pasangkan fungsi pada klik elemen
+    langSwitcher.addEventListener('click', toggleLanguage);
+    
+    // 4. Periksa bahasa terakhir yang dipilih semasa memuatkan halaman
+    (function checkInitialLanguage() {
+        const savedLang = localStorage.getItem('appLanguage');
+        if (savedLang === 'BM') {
+            // Jalankan fungsi toggle untuk tetapkan kepada BM tanpa perlu klik kali pertama
+            langSwitcher.textContent = 'EN'; // Tetapkan dahulu kepada EN
+            toggleLanguage(); // Kemudian toggle untuk tetapkan kepada BM
+        }
+    })();
+</script>
+
+</body>
+</html>
